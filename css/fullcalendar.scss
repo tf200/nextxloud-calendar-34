@@ -305,6 +305,82 @@
 	}
 }
 
+// ### Week numbers
+// FullCalendar draws the week number as a badge on top of the first day of each
+// week, where it covers the date as soon as the cells get narrow. Give it a
+// gutter column of its own in front of the grid instead, like the time axis of
+// the week view.
+.fullcalendar-week-gutter {
+	.fc-dayGridMonth-view,
+	.fc-multiMonthYear-view {
+		--calendar-week-gutter-width: calc(var(--default-grid-baseline) * 8);
+		// Same line box as the day numbers, so both sit on one baseline
+		--calendar-week-number-line-height: calc(var(--default-font-size) * var(--default-line-height));
+
+		// Move the day header and the day cells aside to make room for the gutter.
+		// FullCalendar sets the table widths as inline styles, hence the !important.
+		.fc-col-header,
+		.fc-multimonth-header-table {
+			width: calc(100% - var(--calendar-week-gutter-width)) !important;
+			margin-inline-start: var(--calendar-week-gutter-width);
+		}
+
+		.fc-daygrid-body {
+			box-sizing: border-box;
+			padding-inline-start: var(--calendar-week-gutter-width);
+
+			> table {
+				width: 100% !important;
+			}
+		}
+
+		// The week number stays inside the first day of its week, so pull it out
+		// into the gutter and stretch it over the whole row.
+		.fc-daygrid-week-number {
+			inset-block: 0 -1px; // cover the border below the row
+			inset-inline-start: calc(-1 * var(--calendar-week-gutter-width));
+			box-sizing: border-box;
+			width: var(--calendar-week-gutter-width);
+			min-width: 0;
+			padding: var(--default-grid-baseline) 0 0;
+			border-inline-end: 1px solid var(--color-border);
+			border-block-end: 1px solid var(--color-border);
+			border-radius: 0;
+			background-color: transparent;
+			color: var(--color-text-maxcontrast);
+			font-size: var(--font-size-small);
+			line-height: var(--calendar-week-number-line-height);
+			text-decoration: none;
+
+			&:hover,
+			&:focus-visible {
+				background-color: var(--color-background-hover);
+				color: var(--color-main-text);
+				text-decoration: none;
+			}
+		}
+	}
+
+	// The months of the year view are small and framed on their own, so the
+	// gutter is narrower there and the week numbers sit beside the frame.
+	.fc-multiMonthYear-view {
+		--calendar-week-gutter-width: calc(var(--default-grid-baseline) * 6);
+		--calendar-week-number-line-height: var(--default-font-size);
+
+		.fc-daygrid-week-number {
+			inset-block-end: 0;
+			border: none;
+			border-radius: var(--border-radius-small);
+		}
+	}
+
+	@media only screen and (max-width: 767px) {
+		.fc-dayGridMonth-view {
+			--calendar-week-gutter-width: calc(var(--default-grid-baseline) * 6);
+		}
+	}
+}
+
 // Fix week button overlapping with the toggle
 .fc-col-header-cell {
 	padding-top: 10px !important;

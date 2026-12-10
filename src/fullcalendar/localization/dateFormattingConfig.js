@@ -14,6 +14,11 @@ function getDateFormattingConfig() {
 		titleFormat: 'll',
 		slotLabelFormat: 'LT',
 	}
+	// The day grids show the week number in a gutter of its own, which
+	// leaves no room for the "W" prefix that the time grids keep.
+	const weekGutterConfig = {
+		weekNumberFormat: { week: 'numeric' },
+	}
 
 	return {
 		// Date formatting:
@@ -21,10 +26,12 @@ function getDateFormattingConfig() {
 		views: {
 			dayGridMonth: {
 				...defaultConfig,
+				...weekGutterConfig,
 				dayHeaderFormat: 'ddd',
 			},
 			multiMonthYear: {
 				...defaultConfig,
+				...weekGutterConfig,
 				dayHeaderFormat: 'ddd',
 				multiMonthMaxColumns: 4,
 			},

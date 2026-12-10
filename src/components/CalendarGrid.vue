@@ -6,7 +6,7 @@
 <template>
 	<FullCalendar
 		ref="fullCalendar"
-		:class="isWidget ? 'fullcalendar-widget' : ''"
+		:class="{ 'fullcalendar-widget': isWidget, 'fullcalendar-week-gutter': showWeekNumbers }"
 		:options="options" />
 </template>
 
