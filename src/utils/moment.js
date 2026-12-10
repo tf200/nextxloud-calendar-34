@@ -14,10 +14,13 @@ export default async function loadMomentLocalization() {
 	const language = getLanguage().replace('_', '-').toLowerCase()
 
 	if (locale === language) {
-		return getLocaleFor(locale)
+		const realLocale = await getLocaleFor(locale)
+		removeDotsFromDutchWeekdays(realLocale)
+		return realLocale
 	}
 
 	const [realLocale, realLanguage] = await Promise.all([getLocaleFor(locale), getLocaleFor(language)])
+	removeDotsFromDutchWeekdays(realLanguage)
 	if (realLocale === realLanguage) {
 		return realLocale
 	}
@@ -44,6 +47,25 @@ export default async function loadMomentLocalization() {
 	})
 
 	return name
+}
+
+/**
+ * Dutch abbreviates weekdays without a trailing dot ("ma", not "ma."),
+ * but the Dutch locales of moment ship the dotted form.
+ *
+ * @param {string} locale Name of a loaded moment locale
+ */
+function removeDotsFromDutchWeekdays(locale) {
+	if (locale.split('-')[0] !== 'nl') {
+		return
+	}
+
+	// updateLocale also switches the global locale, so put it back afterwards
+	const globalLocale = moment.locale()
+	moment.updateLocale(locale, {
+		weekdaysShort: moment.localeData(locale).weekdaysShort().map((day) => day.replace(/\.$/, '')),
+	})
+	moment.locale(globalLocale)
 }
 
 /**
