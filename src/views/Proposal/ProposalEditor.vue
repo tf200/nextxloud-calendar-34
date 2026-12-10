@@ -249,7 +249,7 @@ import FullCalendarTimezones from '@/fullcalendar/timezones/vtimezoneNamedTimezo
 import { ProposalDate, ProposalParticipant } from '@/models/proposals/proposals'
 // types, object and stores
 import usePrincipalStore from '@/store/principals.js'
-import useProposalStore from '@/store/proposalStore'
+import useProposalStore, { DEFAULT_PROPOSAL_DURATION, TALK_CONVERSATION_LOCATION } from '@/store/proposalStore'
 import useSettingsStore from '@/store/settings.js'
 import { ProposalDateVote, ProposalParticipantAttendance, ProposalParticipantRealm, ProposalParticipantStatus } from '@/types/proposals/proposalEnums'
 
@@ -382,7 +382,7 @@ export default {
 			if (!this.selectedProposal) {
 				return false
 			}
-			if (this.selectedProposal.location === 'Talk conversation') {
+			if (this.selectedProposal.location === TALK_CONVERSATION_LOCATION) {
 				return true
 			} else {
 				return false
@@ -619,7 +619,7 @@ export default {
 				this.selectedProposal.title = this.selectedProposal.title || ''
 				this.selectedProposal.description = this.selectedProposal.description || ''
 				this.selectedProposal.location = this.selectedProposal.location || ''
-				this.selectedProposal.duration = this.selectedProposal.duration || 30
+				this.selectedProposal.duration = this.selectedProposal.duration || DEFAULT_PROPOSAL_DURATION
 			}
 
 			// Wait for the FullCalendar component to be mounted before trying to initialize API
@@ -683,10 +683,10 @@ export default {
 			if (!this.selectedProposal) {
 				return
 			}
-			if (this.selectedProposal.location === 'Talk conversation') {
+			if (this.selectedProposal.location === TALK_CONVERSATION_LOCATION) {
 				this.selectedProposal.location = ''
 			} else {
-				this.selectedProposal.location = 'Talk conversation'
+				this.selectedProposal.location = TALK_CONVERSATION_LOCATION
 			}
 		},
 

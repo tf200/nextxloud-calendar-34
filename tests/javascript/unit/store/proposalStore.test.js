@@ -34,10 +34,11 @@ vi.mock('../../../../src/services/talkService', () => ({
 	createRoomFromProposal: vi.fn(),
 	generateRoomUrl: vi.fn((token) => `https://example.com/call/${token}`),
 }))
+const settings = vi.hoisted(() => ({
+	talkEnabled: false,
+}))
 vi.mock('../../../../src/store/settings', () => ({
-	default: () => ({
-		talkEnabled: false,
-	}),
+	default: () => settings,
 }))
 
 describe('store/proposalStore test suite', () => {
@@ -47,6 +48,7 @@ describe('store/proposalStore test suite', () => {
 		setActivePinia(createPinia())
 		proposalStore = useProposalStore()
 		vi.clearAllMocks()
+		settings.talkEnabled = false
 	})
 
 	it('should provide a default state', () => {
@@ -56,6 +58,37 @@ describe('store/proposalStore test suite', () => {
 		expect(proposalStore.projects).toEqual([])
 		expect(proposalStore.projectsLoaded).toBe(false)
 		expect(proposalStore.projectsEnabled).toBe(true)
+	})
+
+	it('should open a new proposal with a one hour duration', () => {
+		proposalStore.showModal('create')
+
+		expect(proposalStore.modalVisible).toBe(true)
+		expect(proposalStore.modalMode).toBe('create')
+		expect(proposalStore.modalProposal.duration).toBe(60)
+		expect(proposalStore.modalProposal.location).toBe(null)
+	})
+
+	it('should open a new proposal with a Talk conversation when Talk is enabled', () => {
+		settings.talkEnabled = true
+
+		proposalStore.showModal('create')
+
+		expect(proposalStore.modalProposal.duration).toBe(60)
+		expect(proposalStore.modalProposal.location).toBe('Talk conversation')
+	})
+
+	it('should keep the duration and location of an existing proposal', () => {
+		settings.talkEnabled = true
+		const proposal = new Proposal()
+		proposal.id = 1
+		proposal.duration = 30
+		proposal.location = 'Office'
+
+		proposalStore.showModal('modify', proposal)
+
+		expect(proposalStore.modalProposal.duration).toBe(30)
+		expect(proposalStore.modalProposal.location).toBe('Office')
 	})
 
 	it('should fetch projects and cache them', async () => {

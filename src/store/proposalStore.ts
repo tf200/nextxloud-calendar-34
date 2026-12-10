@@ -22,6 +22,12 @@ export interface ProjectItem {
 	[key: string]: unknown
 }
 
+/** Duration in minutes that a new proposal starts with */
+export const DEFAULT_PROPOSAL_DURATION = 60
+
+/** Location that marks a proposal to be held in a Talk conversation */
+export const TALK_CONVERSATION_LOCATION = 'Talk conversation'
+
 export default defineStore('proposal', () => {
 	const modalVisible = ref(false)
 	const modalMode = ref<'view' | 'create' | 'modify'>('view')
@@ -95,7 +101,13 @@ export default defineStore('proposal', () => {
 				throw new Error('Proposal is required for view or modify mode')
 			}
 		} else if (mode === 'create') {
-			modalProposal.value = new Proposal()
+			// New proposals default to a one hour meeting in a Talk conversation
+			const proposal = new Proposal()
+			proposal.duration = DEFAULT_PROPOSAL_DURATION
+			if (useSettingsStore().talkEnabled) {
+				proposal.location = TALK_CONVERSATION_LOCATION
+			}
+			modalProposal.value = proposal
 			modalVisible.value = true
 			modalMode.value = mode
 		} else {
@@ -174,7 +186,7 @@ export default defineStore('proposal', () => {
 			talkRoomUri: null as string | null,
 		}
 
-		if (settingsStore.talkEnabled && proposal.location === 'Talk conversation') {
+		if (settingsStore.talkEnabled && proposal.location === TALK_CONVERSATION_LOCATION) {
 			let talkRoomUri = null
 			if (projectsEnabled.value && proposal.projectId) {
 				const project = getProjectById(proposal.projectId)
